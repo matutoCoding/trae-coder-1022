@@ -1,9 +1,9 @@
 import React, { useState, useMemo } from 'react';
 import { View, Text, Image, ScrollView, Button } from '@tarojs/components';
-import Taro from '@tarojs/taro';
+import Taro, { useDidShow } from '@tarojs/taro';
 import classnames from 'classnames';
 import styles from './index.module.scss';
-import { products } from '@/data/products';
+import { useAppStore } from '@/store';
 import { Product } from '@/types';
 
 const productTypes = [
@@ -15,13 +15,18 @@ const productTypes = [
 ];
 
 const ProductArchivePage: React.FC = () => {
+  const products = useAppStore((state) => state.products);
   const [activeType, setActiveType] = useState('all');
+
+  useDidShow(() => {
+    console.log('[ProductArchive] 页面显示，当前产品数量:', products.length);
+  });
 
   const filteredProducts = useMemo(() => {
     return products.filter(product => {
       return activeType === 'all' || product.type === activeType;
     });
-  }, [activeType]);
+  }, [products, activeType]);
 
   const getStatusText = (status: Product['status']) => {
     const map = { in_stock: '在库', out_of_stock: '缺货', reserved: '预留' };
@@ -39,10 +44,9 @@ const ProductArchivePage: React.FC = () => {
   };
 
   const handleAddProduct = () => {
-    console.log('[ProductArchive] 新增成品');
-    Taro.showToast({
-      title: '新增成品功能',
-      icon: 'none'
+    console.log('[ProductArchive] 跳转到新增成品页面');
+    Taro.navigateTo({
+      url: '/pages/addProduct/index'
     });
   };
 
@@ -152,7 +156,7 @@ const ProductArchivePage: React.FC = () => {
       ) : (
         <View className={styles.emptyState}>
           <Text className={styles.emptyIcon}>📦</Text>
-          <Text className={styles.emptyText}>暂无该分类的成品</Text>
+          <Text className={styles.emptyText}>暂无该分类的成品，点击右下角 + 新增</Text>
         </View>
       )}
 

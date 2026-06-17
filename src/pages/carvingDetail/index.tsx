@@ -3,11 +3,12 @@ import { View, Text, Image, Button } from '@tarojs/components';
 import Taro, { useRouter } from '@tarojs/taro';
 import classnames from 'classnames';
 import styles from './index.module.scss';
-import { carvingRecords } from '@/data/craftRecords';
+import { useAppStore } from '@/store';
 import { CarvingRecord } from '@/types';
 
 const CarvingDetailPage: React.FC = () => {
   const router = useRouter();
+  const carvingRecords = useAppStore((state) => state.carvingRecords);
   const [record, setRecord] = useState<CarvingRecord | null>(null);
 
   useEffect(() => {
@@ -21,7 +22,7 @@ const CarvingDetailPage: React.FC = () => {
     } else if (carvingRecords.length > 0) {
       setRecord(carvingRecords[0]);
     }
-  }, [router.params.id]);
+  }, [router.params.id, carvingRecords]);
 
   const getQualityText = (quality: CarvingRecord['quality']) => {
     const map = { excellent: '优秀', good: '良好', normal: '一般' };
@@ -29,10 +30,9 @@ const CarvingDetailPage: React.FC = () => {
   };
 
   const handleAddRecord = () => {
-    console.log('[CarvingDetail] 新增刻版记录');
-    Taro.showToast({
-      title: '新增刻版记录功能',
-      icon: 'none'
+    console.log('[CarvingDetail] 跳转到新增刻版记录');
+    Taro.navigateTo({
+      url: '/pages/addCraftRecord/index?type=carving'
     });
   };
 

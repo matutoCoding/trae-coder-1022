@@ -3,11 +3,12 @@ import { View, Text, Image, Button } from '@tarojs/components';
 import Taro, { useRouter } from '@tarojs/taro';
 import classnames from 'classnames';
 import styles from './index.module.scss';
-import { pasteRecords } from '@/data/craftRecords';
+import { useAppStore } from '@/store';
 import { PasteRecord } from '@/types';
 
 const PasteDetailPage: React.FC = () => {
   const router = useRouter();
+  const pasteRecords = useAppStore((state) => state.pasteRecords);
   const [record, setRecord] = useState<PasteRecord | null>(null);
 
   useEffect(() => {
@@ -21,7 +22,7 @@ const PasteDetailPage: React.FC = () => {
     } else if (pasteRecords.length > 0) {
       setRecord(pasteRecords[0]);
     }
-  }, [router.params.id]);
+  }, [router.params.id, pasteRecords]);
 
   const getQualityText = (quality: PasteRecord['quality']) => {
     const map = { excellent: '优秀', good: '良好', normal: '一般' };
@@ -29,10 +30,9 @@ const PasteDetailPage: React.FC = () => {
   };
 
   const handleAddRecord = () => {
-    console.log('[PasteDetail] 新增刮浆记录');
-    Taro.showToast({
-      title: '新增刮浆记录功能',
-      icon: 'none'
+    console.log('[PasteDetail] 跳转到新增刮浆记录');
+    Taro.navigateTo({
+      url: '/pages/addCraftRecord/index?type=paste'
     });
   };
 

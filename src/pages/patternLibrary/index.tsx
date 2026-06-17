@@ -1,14 +1,20 @@
 import React, { useState, useMemo } from 'react';
 import { View, Text, Image, Input, ScrollView, Button } from '@tarojs/components';
-import Taro from '@tarojs/taro';
+import Taro, { useDidShow } from '@tarojs/taro';
 import classnames from 'classnames';
 import styles from './index.module.scss';
-import { patterns, patternCategories } from '@/data/patterns';
+import { patternCategories } from '@/data/patterns';
+import { useAppStore } from '@/store';
 import { Pattern } from '@/types';
 
 const PatternLibraryPage: React.FC = () => {
+  const patterns = useAppStore((state) => state.patterns);
   const [searchText, setSearchText] = useState('');
   const [activeCategory, setActiveCategory] = useState('all');
+
+  useDidShow(() => {
+    console.log('[PatternLibrary] 页面显示，当前花版数量:', patterns.length);
+  });
 
   const filteredPatterns = useMemo(() => {
     return patterns.filter(pattern => {
@@ -19,7 +25,7 @@ const PatternLibraryPage: React.FC = () => {
         pattern.tags.some(tag => tag.includes(searchText));
       return matchCategory && matchSearch;
     });
-  }, [activeCategory, searchText]);
+  }, [patterns, activeCategory, searchText]);
 
   const getDifficultyText = (difficulty: Pattern['difficulty']) => {
     const map = { easy: '简单', medium: '中等', hard: '复杂' };
@@ -37,10 +43,9 @@ const PatternLibraryPage: React.FC = () => {
   };
 
   const handleAddPattern = () => {
-    console.log('[PatternLibrary] 新增花版');
-    Taro.showToast({
-      title: '新增花版功能',
-      icon: 'none'
+    console.log('[PatternLibrary] 跳转到新增花版页面');
+    Taro.navigateTo({
+      url: '/pages/addPattern/index'
     });
   };
 
@@ -86,7 +91,7 @@ const PatternLibraryPage: React.FC = () => {
               className={classnames(styles.categoryItem, activeCategory === category.id && styles.active)}
               onClick={() => setActiveCategory(category.id)}
             >
-              {category.name} ({category.count})
+              {category.name} ({category.id === 'all' ? patterns.length : patterns.filter(p => p.category === category.id).length})
             </View>
           ))}
         </ScrollView>
@@ -122,7 +127,7 @@ const PatternLibraryPage: React.FC = () => {
         </View>
       ) : (
         <View className={styles.emptyState}>
-          <Text className={styles.emptyText}>暂无符合条件的纹样</Text>
+          <Text className={styles.emptyText}>暂无符合条件的纹样，点击右下角 + 新增</Text>
         </View>
       )}
 

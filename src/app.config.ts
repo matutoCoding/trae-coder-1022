@@ -8,7 +8,12 @@ export default defineAppConfig({
     'pages/pasteDetail/index',
     'pages/dyeDetail/index',
     'pages/dryDetail/index',
-    'pages/experience/index'
+    'pages/experience/index',
+    'pages/addPattern/index',
+    'pages/addProduct/index',
+    'pages/addOrder/index',
+    'pages/addCraftRecord/index',
+    'pages/myBookings/index'
   ],
   window: {
     backgroundTextStyle: 'light',

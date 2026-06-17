@@ -1,18 +1,43 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { View, Text, Image, Button } from '@tarojs/components';
-import Taro from '@tarojs/taro';
+import Taro, { useDidShow } from '@tarojs/taro';
 import classnames from 'classnames';
 import styles from './index.module.scss';
-import { craftSummary, carvingRecords, pasteRecords, dyeRecords, dryRecords } from '@/data/craftRecords';
+import { useAppStore } from '@/store';
 import { CraftType, CarvingRecord, PasteRecord, DyeRecord, DryRecord } from '@/types';
 
 const CraftRecordPage: React.FC = () => {
+  const carvingRecords = useAppStore((state) => state.carvingRecords);
+  const pasteRecords = useAppStore((state) => state.pasteRecords);
+  const dyeRecords = useAppStore((state) => state.dyeRecords);
+  const dryRecords = useAppStore((state) => state.dryRecords);
+
+  useDidShow(() => {
+    console.log('[CraftRecord] 页面显示');
+  });
+
   const craftIcons: Record<CraftType, string> = {
     carving: '🪚',
     paste: '🥣',
     dye: '🌀',
     dry: '☀️'
   };
+
+  const craftNames: Record<CraftType, string> = {
+    carving: '刻版',
+    paste: '刮浆',
+    dye: '染制',
+    dry: '晾晒'
+  };
+
+
+
+  const craftSummary = useMemo(() => ([
+    { type: 'carving' as CraftType, name: '刻版', count: carvingRecords.length, todayCount: 1, description: '设计纹样，刻板镂空' },
+    { type: 'paste' as CraftType, name: '刮浆', count: pasteRecords.length, todayCount: 2, description: '调配浆料，刮印防染' },
+    { type: 'dye' as CraftType, name: '染制', count: dyeRecords.length, todayCount: 1, description: '靛蓝浸染，反复氧化' },
+    { type: 'dry' as CraftType, name: '晾晒', count: dryRecords.length, todayCount: 3, description: '晾晒刮灰，水洗定型' }
+  ]), [carvingRecords.length, pasteRecords.length, dyeRecords.length, dryRecords.length]);
 
   const getQualityText = (quality: string) => {
     const map: Record<string, string> = { excellent: '优秀', good: '良好', normal: '一般' };
@@ -41,17 +66,30 @@ const CraftRecordPage: React.FC = () => {
     Taro.navigateTo({ url: `${pageMap[type]}?id=${id}` });
   };
 
+  const handleAddCraftRecord = () => {
+    console.log('[CraftRecord] 跳转到新增工艺记录');
+    Taro.showActionSheet({
+      itemList: ['新增刻版记录', '新增刮浆记录', '新增染制记录', '新增晾晒记录'],
+      success: (res) => {
+        const types: CraftType[] = ['carving', 'paste', 'dye', 'dry'];
+        Taro.navigateTo({
+          url: `/pages/addCraftRecord/index?type=${types[res.tapIndex]}`
+        });
+      }
+    });
+  };
+
   const handleExperienceClick = () => {
     console.log('[CraftRecord] 点击工艺体验');
     Taro.navigateTo({ url: '/pages/experience/index' });
   };
 
-  const recentRecords = [
-    ...carvingRecords.slice(0, 1).map(r => ({ ...r, type: 'carving' as CraftType, craftName: '刻版' })),
-    ...pasteRecords.slice(0, 1).map(r => ({ ...r, type: 'paste' as CraftType, craftName: '刮浆' })),
-    ...dyeRecords.slice(0, 1).map(r => ({ ...r, type: 'dye' as CraftType, craftName: '染制' })),
-    ...dryRecords.slice(0, 1).map(r => ({ ...r, type: 'dry' as CraftType, craftName: '晾晒' }))
-  ];
+  const recentRecords = useMemo(() => [
+    ...carvingRecords.slice(0, 1).map(r => ({ ...r, type: 'carving' as CraftType, craftName: craftNames.carving })),
+    ...pasteRecords.slice(0, 1).map(r => ({ ...r, type: 'paste' as CraftType, craftName: craftNames.paste })),
+    ...dyeRecords.slice(0, 1).map(r => ({ ...r, type: 'dye' as CraftType, craftName: craftNames.dye })),
+    ...dryRecords.slice(0, 1).map(r => ({ ...r, type: 'dry' as CraftType, craftName: craftNames.dry }))
+  ], [carvingRecords, pasteRecords, dyeRecords, dryRecords]);
 
   const getRecordImage = (record: CarvingRecord | PasteRecord | DyeRecord | DryRecord) => {
     return record.imageUrl;
@@ -152,10 +190,14 @@ const CraftRecordPage: React.FC = () => {
           </View>
         ) : (
           <View className={styles.emptyState}>
-            <Text className={styles.emptyText}>暂无工艺记录</Text>
+            <Text className={styles.emptyText}>暂无工艺记录，点击右下角 + 新增</Text>
           </View>
         )}
       </View>
+
+      <Button className={styles.addButton} onClick={handleAddCraftRecord}>
+        <Text className={styles.addIcon}>+</Text>
+      </Button>
     </View>
   );
 };

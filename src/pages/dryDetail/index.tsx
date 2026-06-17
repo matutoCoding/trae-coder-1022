@@ -3,7 +3,7 @@ import { View, Text, Image, Button } from '@tarojs/components';
 import Taro, { useRouter } from '@tarojs/taro';
 import classnames from 'classnames';
 import styles from './index.module.scss';
-import { dryRecords } from '@/data/craftRecords';
+import { useAppStore } from '@/store';
 import { DryRecord } from '@/types';
 
 const weatherIconMap: Record<string, string> = {
@@ -15,6 +15,7 @@ const weatherIconMap: Record<string, string> = {
 
 const DryDetailPage: React.FC = () => {
   const router = useRouter();
+  const dryRecords = useAppStore((state) => state.dryRecords);
   const [record, setRecord] = useState<DryRecord | null>(null);
 
   useEffect(() => {
@@ -28,7 +29,7 @@ const DryDetailPage: React.FC = () => {
     } else if (dryRecords.length > 0) {
       setRecord(dryRecords[0]);
     }
-  }, [router.params.id]);
+  }, [router.params.id, dryRecords]);
 
   const getQualityText = (quality: DryRecord['quality']) => {
     const map = { excellent: '优秀', good: '良好', normal: '一般' };
@@ -36,10 +37,9 @@ const DryDetailPage: React.FC = () => {
   };
 
   const handleAddRecord = () => {
-    console.log('[DryDetail] 新增晾晒记录');
-    Taro.showToast({
-      title: '新增晾晒记录功能',
-      icon: 'none'
+    console.log('[DryDetail] 跳转到新增晾晒记录');
+    Taro.navigateTo({
+      url: '/pages/addCraftRecord/index?type=dry'
     });
   };
 

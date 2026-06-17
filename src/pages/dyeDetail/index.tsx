@@ -3,7 +3,7 @@ import { View, Text, Image, Button } from '@tarojs/components';
 import Taro, { useRouter } from '@tarojs/taro';
 import classnames from 'classnames';
 import styles from './index.module.scss';
-import { dyeRecords } from '@/data/craftRecords';
+import { useAppStore } from '@/store';
 import { DyeRecord } from '@/types';
 
 const colorMap: Record<string, string> = {
@@ -19,6 +19,7 @@ const colorMap: Record<string, string> = {
 
 const DyeDetailPage: React.FC = () => {
   const router = useRouter();
+  const dyeRecords = useAppStore((state) => state.dyeRecords);
   const [record, setRecord] = useState<DyeRecord | null>(null);
 
   useEffect(() => {
@@ -32,7 +33,7 @@ const DyeDetailPage: React.FC = () => {
     } else if (dyeRecords.length > 0) {
       setRecord(dyeRecords[0]);
     }
-  }, [router.params.id]);
+  }, [router.params.id, dyeRecords]);
 
   const getQualityText = (quality: DyeRecord['quality']) => {
     const map = { excellent: '优秀', good: '良好', normal: '一般' };
@@ -40,10 +41,9 @@ const DyeDetailPage: React.FC = () => {
   };
 
   const handleAddRecord = () => {
-    console.log('[DyeDetail] 新增染制记录');
-    Taro.showToast({
-      title: '新增染制记录功能',
-      icon: 'none'
+    console.log('[DyeDetail] 跳转到新增染制记录');
+    Taro.navigateTo({
+      url: '/pages/addCraftRecord/index?type=dye'
     });
   };
 
